@@ -206,12 +206,48 @@ flowchart LR
 
 The demo prints with `:F2` so the long `double` is easier to read: `Circle Area() = 78.54`.
 
+**How does the runtime find the right method?** (simplified) Every object carries a hidden pointer to its class's **method table**: a list saying which code runs for each `virtual` method. A call like `s.Area()` follows the **object's** pointer, so the variable type doesn't matter.
+
+```mermaid
+flowchart LR
+    subgraph OBJS["Objects on the heap"]
+        direction TB
+        O1["Circle object<br/>Radius = 5"]
+        O2["Rectangle object<br/>3 x 4"]
+    end
+    subgraph TABLES["One method table per class"]
+        direction TB
+        T1["Circle's table<br/>Area → Circle.Area<br/>ToString → object.ToString"]
+        T2["Rectangle's table<br/>Area → Rectangle.Area<br/>ToString → object.ToString"]
+    end
+    O1 -->|"type pointer"| T1
+    O2 -->|"type pointer"| T2
+```
+
+`Circle` doesn't override `ToString()`, so its table points to the version inherited from `object`. A method that isn't `virtual` skips the table: the compiler picks it from the variable type.
+
 ### 3.3 Type checking with `is`
 
 Through a `Shape` variable you can only use what `Shape` has. `shape.Radius` doesn't compile, even when the object really is a `Circle`:
 
 ```text
 error CS1061: 'Shape' does not contain a definition for 'Radius' and no accessible extension method 'Radius' accepting a first argument of type 'Shape' could be found
+```
+
+**The variable is a window onto the object:** the compiler only lets you use what the **variable's type** shows, even though the whole `Circle` is in memory.
+
+```mermaid
+flowchart LR
+    subgraph VAR["What the compiler sees"]
+        direction TB
+        V["Shape s<br/>allowed: Area()"]
+    end
+    subgraph OBJ["What is on the heap"]
+        direction TB
+        O["Circle object<br/>Radius = 5<br/>Area(): π r²"]
+    end
+    V -->|"points to"| O
+    V -.->|"s.Radius"| X["❌ CS1061<br/>Shape has no Radius"]
 ```
 
 **`is` checks the real type of the object.** With a variable name after the type (a **pattern**), it also converts it for you in one step:
@@ -240,6 +276,26 @@ flowchart LR
 - `x is null` / `x is not null` are the null checks from [Session 04 §5.5](../Session04/dotnet-backend-session-04-notes.md#55-null-checks); same keyword.
 
 ### 3.4 Safe casting with `as`
+
+Converting **up** the hierarchy (to a base type) is called **upcasting**; converting **down** (to a derived type) is **downcasting**. Only downcasting can fail.
+
+| Term | Meaning | In the example |
+|---|---|---|
+| **Upcast** | Derived → base. Implicit, always works | `Shape s = new Circle(5);` |
+| **Downcast** | Base → derived. Explicit, may fail | `(Circle)s`, `s as Circle`, `s is Circle c` |
+
+```mermaid
+flowchart LR
+    subgraph UP["Upcast: implicit"]
+        direction TB
+        U1["Circle circle"] -->|"always works"| U2["Shape s = circle;<br/>no cast needed"]
+    end
+    subgraph DOWN["Downcast: explicit"]
+        direction TB
+        D1["Shape s"] -->|"may fail"| D2["(Circle)s<br/>s as Circle<br/>s is Circle c"]
+    end
+    UP ~~~ DOWN
+```
 
 | Way to convert | When it works | When it fails |
 |---|---|---|
@@ -273,6 +329,17 @@ flowchart TD
 - **Prefer the `is` pattern**: it checks and converts in one readable step. Use `as` when you need the variable later and will check for `null` yourself.
 - `as` only works with types that can be `null`: `o as int` gives `error CS0077: The as operator must be used with a reference type or nullable type ('int' is a non-nullable value type)`.
 - The result of `as` is nullable (`Circle?`). Using it without a check gives warning CS8602, and a `NullReferenceException` if it really is `null`.
+
+**Which one should I use?**
+
+```mermaid
+flowchart TD
+    Q1{"Need a member of<br/>the derived type?"} -->|"No"| N["keep the base variable<br/>call virtual methods"]
+    Q1 -->|"Yes"| Q2{"Could it be<br/>another type?"}
+    Q2 -->|"Yes"| P["if (s is Circle c)<br/>✅ default choice"]
+    Q2 -->|"No, guaranteed"| CA["(Circle)s<br/>throws if wrong"]
+    P -.->|"need it later"| AS["Circle? c = s as Circle;<br/>then check null"]
+```
 
 ### 3.5 🆕 Switching on the type
 
@@ -364,6 +431,14 @@ flowchart LR
 ```
 
 An abstract class is still a class. Besides abstract members it can have **fields, properties, constructors and normal methods**, just like any class.
+
+**From "no code" to "all code":** an abstract class sits between an interface ([§5](#5-interfaces)) and a normal class.
+
+```mermaid
+flowchart LR
+    I["interface<br/>no code<br/>only signatures"] -->|"add shared code"| A["abstract class<br/>some code<br/>+ abstract members"]
+    A -->|"fill every gap"| C["concrete class<br/>all code<br/>new allowed ✅"]
+```
 
 ### 4.3 The `Notification` example
 
@@ -622,6 +697,25 @@ asLoggable.LogActivity("viewed through ILoggable");   // [Stripe] viewed through
 - With a base class **and** interfaces, the **base class comes first**: `class Dog : Animal, IJsonExportable`.
 - **Real-world pattern:** classes often implement a domain interface (e.g. `IRepository`) and a cross-cutting one (e.g. `IDisposable`, [§7.2](#72-idisposable--resource-cleanup)).
 
+**Why only one base class? The diamond problem.** If `Copier` could inherit from both `Printer` and `Scanner`, and both had their own `TurnOn()`, which one should `copier.TurnOn()` run? C# avoids the question by allowing **one** base class. Interfaces carry **no code**, so there's nothing to clash: one `public void TurnOn()` in `Copier` implements both `IPrinter.TurnOn()` and `IScanner.TurnOn()`.
+
+```mermaid
+flowchart LR
+    subgraph CLS["Two base classes ❌"]
+        direction TB
+        D["Device<br/>TurnOn()"] --> P["Printer<br/>TurnOn(): warm up"]
+        D --> S["Scanner<br/>TurnOn(): calibrate"]
+        P --> C["Copier<br/>which TurnOn()? ❓"]
+        S --> C
+    end
+    subgraph INT["Two interfaces ✅"]
+        direction TB
+        IP["IPrinter<br/>TurnOn();"] -.->|"implements"| C2["Copier<br/>one TurnOn() ✅"]
+        IS["IScanner<br/>TurnOn();"] -.->|"implements"| C2
+    end
+    CLS ~~~ INT
+```
+
 ### 5.4 Programming to the interface
 
 ```csharp
@@ -727,6 +821,14 @@ Both enforce a contract. **The choice depends on whether you're modelling shared
 | How many per class | **One** base class (CS1721 for two) | **Many** interfaces |
 | Can be created with `new` | ❌ No (CS0144) | ❌ No (CS0144) |
 | Models | **IS-A** with shared state | **CAN-DO** across any types |
+
+What they **share** and what only one of them has:
+
+```mermaid
+flowchart TD
+    A["Abstract class only<br/>instance fields<br/>constructors<br/>protected members"] -->|"shares"| B["Both<br/>a contract to fulfil<br/>can't use new<br/>polymorphism"]
+    I["Interface only<br/>many per class<br/>unrelated types<br/>no hierarchy"] -->|"shares"| B
+```
 
 ### 6.2 Rule of thumb: IS-A vs CAN-DO
 
@@ -899,6 +1001,14 @@ flowchart LR
     CMP -->|"positive"| AFT["a after b"]
 ```
 
+The same list before and after, with two of the comparisons `Sort()` makes along the way:
+
+```mermaid
+flowchart LR
+    B["Before<br/>Alice 3.5<br/>Bob 2.9<br/>Carol 3.9"] -->|"Sort() calls CompareTo"| S["for example:<br/>Bob vs Alice → -1<br/>Carol vs Alice → 1"]
+    S --> A["After<br/>Bob 2.9<br/>Alice 3.5<br/>Carol 3.9"]
+```
+
 > ⚠️ **Correction:** the deck's `Student` gives two warnings on .NET 10 with nullable reference types on (the default):
 > ```text
 > warning CS8618: Non-nullable property 'Name' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.
@@ -952,7 +1062,22 @@ flowchart LR
     DISP --> NEXT["code after the block<br/>or the catch"]
 ```
 
-- `using (...) { }` is short for `try { ... } finally { writer.Dispose(); }` ([Session 04 §6.1](../Session04/dotnet-backend-session-04-notes.md#61-try--catch--finally)).
+- `using (...) { }` is short for `try { ... } finally { writer.Dispose(); }` ([Session 04 §6.1](../Session04/dotnet-backend-session-04-notes.md#61-try--catch--finally)). `finally` always runs, which is why the file is closed even after an exception:
+
+```mermaid
+flowchart LR
+    subgraph YOU["What you write"]
+        direction TB
+        Y["using (var w =<br/>new FileWriter(p))<br/>{ w.Write(#quot;Hello#quot;); }"]
+    end
+    subgraph COMP["What the compiler makes"]
+        direction TB
+        T["var w = new FileWriter(p);"] --> TR["try { w.Write(#quot;Hello#quot;); }"]
+        TR --> F["finally { w.Dispose(); }"]
+    end
+    YOU -->|"compiles to"| COMP
+```
+
 - **Without `Dispose()`**, a `StreamWriter` may keep your text in memory: the demo's Common Mistakes show the file still **empty** before `Dispose()` runs.
 - 🆕 **using declaration** (C# 8): no braces. `Dispose()` runs at the end of the enclosing block (here, the method):
 
@@ -980,6 +1105,19 @@ flowchart TD
     IE --> FE["foreach"]
     IE --> LQ["LINQ: Where, Select…"]
 ```
+
+**What `foreach` really does:** the compiler turns it into calls on an **enumerator**, a small object that walks through the collection one item at a time. `MoveNext()` moves to the next item and returns `false` at the end; `Current` is the item it's on.
+
+```mermaid
+flowchart TD
+    F["foreach (var x in items)"] --> G["e = items.GetEnumerator()"]
+    G --> M{"e.MoveNext()?"}
+    M -->|"true"| C["x = e.Current<br/>run the loop body"]
+    C --> M
+    M -->|"false"| D["e.Dispose()<br/>loop ends"]
+```
+
+`IEnumerable<T>` is essentially a promise to provide `GetEnumerator()`, which is why anything that implements it works in `foreach`. (For arrays the compiler writes a faster index loop instead, with the same result.)
 
 **Accept `IEnumerable<T>`** to work with any collection:
 
