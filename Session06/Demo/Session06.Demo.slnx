@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Session06.AbstractClasses/Session06.AbstractClasses.csproj" />
+  <Project Path="Session06.AbstractVsInterface/Session06.AbstractVsInterface.csproj" />
+  <Project Path="Session06.CommonInterfaces/Session06.CommonInterfaces.csproj" />
+  <Project Path="Session06.CommonMistakes/Session06.CommonMistakes.csproj" />
+  <Project Path="Session06.Interfaces/Session06.Interfaces.csproj" />
+  <Project Path="Session06.Polymorphism/Session06.Polymorphism.csproj" />
+</Solution>

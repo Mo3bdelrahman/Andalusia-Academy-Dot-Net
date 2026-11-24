@@ -1283,7 +1283,7 @@ public class SavingsAccount : BankAccount
 
 ## 14. Before Next Session
 
-**Next: Session 06, OOP II: Polymorphism, Abstraction & Interfaces**
+**Next: [Session 06, OOP II: Polymorphism, Abstraction & Interfaces](../Session06/dotnet-backend-session-06-notes.md)**
 
 - Abstract classes and abstract methods.
 - Interfaces and implementing several interfaces.
