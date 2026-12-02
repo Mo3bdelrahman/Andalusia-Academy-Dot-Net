@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="Session07.AsyncAwait/Session07.AsyncAwait.csproj" />
+  <Project Path="Session07.Collections/Session07.Collections.csproj" />
+  <Project Path="Session07.CommonMistakes/Session07.CommonMistakes.csproj" />
+  <Project Path="Session07.DelegatesLambdas/Session07.DelegatesLambdas.csproj" />
+  <Project Path="Session07.Enums/Session07.Enums.csproj" />
+  <Project Path="Session07.ExtensionMethods/Session07.ExtensionMethods.csproj" />
+  <Project Path="Session07.Generics/Session07.Generics.csproj" />
+</Solution>

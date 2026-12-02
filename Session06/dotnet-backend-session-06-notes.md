@@ -1336,7 +1336,7 @@ public class Circle : Shape, IDrawable
 
 ## 13. Before Next Session
 
-**Next: Session 07, C# Language Features: Enums, Generics, Collections & Delegates**
+**Next: [Session 07, C# Language Features: Enums, Generics, Collections & Delegates](../Session07/dotnet-backend-session-07-notes.md)**
 
 - **Enums** for strongly-typed named constants.
 - **Generic** classes and methods: write once, work on any type.
