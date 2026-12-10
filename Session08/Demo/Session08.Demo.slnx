@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Session08.CommonMistakes/Session08.CommonMistakes.csproj" />
+  <Project Path="Session08.DependencyInjection/Session08.DependencyInjection.csproj" />
+  <Project Path="Session08.Middleware/Session08.Middleware.csproj" />
+  <Project Path="Session08.TaskManagerApi/Session08.TaskManagerApi.csproj" />
+</Solution>

@@ -1,0 +1,76 @@
+# Session 09 · Status codes (notes §5)
+# Start the API first: dotnet run --project Session09.StatusCodes
+# Look at the FIRST line of each response: that number is what clients, monitors and proxies read.
+
+@host = http://localhost:5091
+
+### 200 OK
+GET {{host}}/api/codes/ok
+
+### 201 Created + Location header
+POST {{host}}/api/codes/created
+
+### 204 No Content (empty body)
+DELETE {{host}}/api/codes/items/7
+
+### 301 Moved Permanently + Location: /api/codes/ok
+GET {{host}}/api/codes/old-ok
+
+### 400 Bad Request: automatic, the email and password break the [EmailAddress] and [MinLength] rules
+POST {{host}}/api/codes/register
+Content-Type: application/json
+
+{ "email": "not-an-email", "password": "123" }
+
+### 201: a new user
+POST {{host}}/api/codes/register
+Content-Type: application/json
+
+{ "email": "new@example.com", "password": "longenough" }
+
+### 409 Conflict: the email already exists
+POST {{host}}/api/codes/register
+Content-Type: application/json
+
+{ "email": "taken@example.com", "password": "longenough" }
+
+### 401 Unauthorized: no X-User header = "I don't know who you are"
+GET {{host}}/api/codes/me
+
+### 200: with an identity
+GET {{host}}/api/codes/me
+X-User: sara
+
+### 401: delete a user without an identity
+DELETE {{host}}/api/codes/admin/users/5
+
+### 403 Forbidden: "I know you're sara, and the answer is no"
+DELETE {{host}}/api/codes/admin/users/5
+X-User: sara
+X-Role: user
+
+### 204: an admin may do it
+DELETE {{host}}/api/codes/admin/users/5
+X-User: omar
+X-Role: admin
+
+### 404 Not Found
+GET {{host}}/api/codes/items/99
+
+### 200: close an open task
+PATCH {{host}}/api/codes/tasks/1/close
+
+### 422 Unprocessable Entity: task 2 is already closed (a business rule)
+PATCH {{host}}/api/codes/tasks/2/close
+
+### 500 Internal Server Error: an unhandled exception
+GET {{host}}/api/codes/crash
+
+### 415 Unsupported Media Type: the body isn't JSON
+POST {{host}}/api/codes/register
+Content-Type: text/plain
+
+hello
+
+### 405 Method Not Allowed: this URL has no PUT
+PUT {{host}}/api/codes/ok

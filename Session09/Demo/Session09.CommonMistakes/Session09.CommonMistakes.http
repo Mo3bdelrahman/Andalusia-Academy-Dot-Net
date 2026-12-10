@@ -1,0 +1,66 @@
+# Session 09 · Common Mistakes (notes §6, §9)
+# Start the API first: dotnet run --project Session09.CommonMistakes
+# Each pair: ❌ wrong first, then ✅ right. Compare the STATUS LINE, not just the body.
+
+@host = http://localhost:5092
+
+### ❌ 1. Missing order → 200 {"error": "order not found"}
+GET {{host}}/api/wrong/orders/99
+
+### ✅ 1. Missing order → 404
+GET {{host}}/api/right/orders/99
+
+### ❌ 2. Wrong password → 200 {"success": false}
+POST {{host}}/api/wrong/login
+Content-Type: application/json
+
+{ "username": "sara", "password": "oops" }
+
+### ✅ 2. Wrong password → 401
+POST {{host}}/api/right/login
+Content-Type: application/json
+
+{ "username": "sara", "password": "oops" }
+
+### ❌ 3. Create → 200, no Location header
+POST {{host}}/api/wrong/orders
+Content-Type: application/json
+
+{ "product": "Monitor" }
+
+### ✅ 3. Create → 201 + Location
+POST {{host}}/api/right/orders
+Content-Type: application/json
+
+{ "product": "Monitor" }
+
+### ❌ 4. RPC style: POST with a verb in the URL
+POST {{host}}/api/wrong/orders/ship/1
+
+### ✅ 4. PATCH the resource itself
+PATCH {{host}}/api/right/orders/2
+Content-Type: application/json
+
+{ "isShipped": true }
+
+### ❌ 5. Ok(null) → 204 No Content (surprise!)
+GET {{host}}/api/wrong/orders/maybe/99
+
+### ✅ 5. → 404
+GET {{host}}/api/right/orders/maybe/99
+
+### ❌ 6. Known user, not an admin → 401 (tells the client to log in again: useless)
+GET {{host}}/api/wrong/reports
+X-User: sara
+X-Role: user
+
+### ✅ 6. → 403
+GET {{host}}/api/right/reports
+X-User: sara
+X-Role: user
+
+### ❌ 7. Forbid() with no authentication set up → 500
+GET {{host}}/api/wrong/secrets
+
+### ✅ 7. → 403 with a Problem Details body
+GET {{host}}/api/right/secrets

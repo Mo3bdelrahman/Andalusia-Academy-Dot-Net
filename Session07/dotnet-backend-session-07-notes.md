@@ -1257,7 +1257,7 @@ public static class TaskItemExtensions
 
 ## 14. Before Next Session
 
-**Next: Session 08, First .NET Web API & Project Architecture**
+**Next: [Session 08, First .NET Web API & Project Architecture](../Session08/dotnet-backend-session-08-notes.md)**
 
 - Create a real **ASP.NET Core Web API** project from scratch.
 - **Controllers**, **routing**, and the project structure you'll use for the rest of the course.

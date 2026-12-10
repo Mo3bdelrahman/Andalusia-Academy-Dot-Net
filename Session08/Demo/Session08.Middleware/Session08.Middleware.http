@@ -1,0 +1,21 @@
+# Session 08 · Middleware requests (notes §4)
+# Start the app first: dotnet run --project Session08.Middleware
+# Send one request at a time and watch the app's console window.
+
+@host = http://localhost:5081
+
+### 1. Goes through 1 → 2 → 3 → endpoint, then back 3 → 2 → 1 → 200
+GET {{host}}/tasks
+
+### 2. Short-circuit: middleware 3 answers 401, the endpoint never runs
+GET {{host}}/admin
+
+### 3. With the key: reaches the endpoint → 200
+GET {{host}}/admin
+X-Api-Key: secret
+
+### 4. Map + Run branch: answered by a terminal middleware → 200
+GET {{host}}/health
+
+### 5. No endpoint matches → 404
+GET {{host}}/nothing-here

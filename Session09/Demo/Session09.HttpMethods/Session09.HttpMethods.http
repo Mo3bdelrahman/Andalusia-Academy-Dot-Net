@@ -1,0 +1,68 @@
+# Session 09 · HTTP methods (notes §3, §4)
+# Start the API first: dotnet run --project Session09.HttpMethods
+# Send the requests in order, top to bottom. Restart the API to reset the data.
+
+@host = http://localhost:5090
+
+### 1. GET all → 200
+GET {{host}}/api/tasks
+
+### 2. GET with a filter in the query string (not in a body) → 200, only open tasks
+GET {{host}}/api/tasks?isCompleted=false
+
+### 3. GET one → 200
+GET {{host}}/api/tasks/2
+
+### 4. GET a missing one → 404
+GET {{host}}/api/tasks/99
+
+### 5. POST → 201 Created + Location: .../api/Tasks/3
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Fix the broken API", "description": "Five bugs" }
+
+### 6. Send the SAME POST again → 201 again, a SECOND task (id 4): POST is not idempotent
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Fix the broken API", "description": "Five bugs" }
+
+### 7. PUT the full object → 200
+PUT {{host}}/api/tasks/2
+Content-Type: application/json
+
+{ "title": "Learn status codes", "description": "By family", "isCompleted": true }
+
+### 8. Same PUT again → 200, same state: PUT is idempotent
+PUT {{host}}/api/tasks/2
+Content-Type: application/json
+
+{ "title": "Learn status codes", "description": "By family", "isCompleted": true }
+
+### 9. The PUT trap: send only the title → description becomes "" and isCompleted false
+PUT {{host}}/api/tasks/2
+Content-Type: application/json
+
+{ "title": "Only the title" }
+
+### 10. PATCH only one field → 200, the other fields stay as they are
+PATCH {{host}}/api/tasks/1
+Content-Type: application/json
+
+{ "isCompleted": false }
+
+### 11. PATCH with an empty title → 400
+PATCH {{host}}/api/tasks/1
+Content-Type: application/json
+
+{ "title": "" }
+
+### 12. DELETE → 204 No Content (no body)
+DELETE {{host}}/api/tasks/4
+
+### 13. Same DELETE again → 404. Still idempotent: the server state didn't change again
+DELETE {{host}}/api/tasks/4
+
+### 14. A method the URL doesn't support → 405 Method Not Allowed
+DELETE {{host}}/api/tasks

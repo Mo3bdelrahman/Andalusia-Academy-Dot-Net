@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Session09.CommonMistakes/Session09.CommonMistakes.csproj" />
+  <Project Path="Session09.HttpMethods/Session09.HttpMethods.csproj" />
+  <Project Path="Session09.Idempotency/Session09.Idempotency.csproj" />
+  <Project Path="Session09.StatusCodes/Session09.StatusCodes.csproj" />
+</Solution>

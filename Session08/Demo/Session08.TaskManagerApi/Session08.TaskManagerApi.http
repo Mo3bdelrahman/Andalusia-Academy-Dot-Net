@@ -1,0 +1,42 @@
+# Session 08 · TaskManagerApi requests (notes §7)
+# Start the API first: dotnet run --project Session08.TaskManagerApi
+# Then click "Send Request" above a request (Visual Studio 2026, or VS Code with the REST Client extension).
+
+@host = http://localhost:5080
+
+### 1. All tasks → 200 OK
+GET {{host}}/api/tasks
+Accept: application/json
+
+### 2. One task → 200 OK
+GET {{host}}/api/tasks/2
+Accept: application/json
+
+### 3. Missing task → 404 Not Found
+GET {{host}}/api/tasks/99
+Accept: application/json
+
+### 4. Create a task → 201 Created + Location header
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Write the first controller"
+}
+
+### 5. Empty title → 400 Bad Request (our own check)
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+### 6. Broken JSON → 400 Bad Request (automatic, from [ApiController])
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title":
+
+### 7. The OpenAPI document (Development only)
+GET {{host}}/openapi/v1.json
