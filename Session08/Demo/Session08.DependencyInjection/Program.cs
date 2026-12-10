@@ -56,7 +56,7 @@ lifetimeServices.AddTransient<TransientId>();
 using (ServiceProvider provider = lifetimeServices.BuildServiceProvider())
 {
     Console.WriteLine("            Singleton   Scoped   Transient");
-    for (int r = 1; r <= 2; r++)
+    for (int r = 1; r <= 3; r++)
     {
         using IServiceScope request = provider.CreateScope();   // one HTTP request
         IServiceProvider sp = request.ServiceProvider;

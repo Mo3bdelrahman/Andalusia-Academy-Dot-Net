@@ -11,7 +11,7 @@ public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;
 
-    public TasksController(ITaskService taskService)
+    public TasksController(ITaskService taskService, ITaskService tassskService)
     {
         _taskService = taskService;
     }
