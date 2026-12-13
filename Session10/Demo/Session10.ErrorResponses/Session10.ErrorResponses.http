@@ -1,0 +1,41 @@
+# Session 10 · Error responses (notes §3, §4)
+# Start the API first: dotnet run --project Session10.ErrorResponses
+# Compare the ❌ and ✅ bodies AND the Content-Type header of each response.
+
+@host = http://localhost:5100
+
+### ❌ 500 "An error has occurred." — too generic to act on
+GET {{host}}/api/errors/bad/generic
+
+### ❌ 500 with a stack trace — leaks your internals
+GET {{host}}/api/errors/bad/leak
+
+### ❌ 200 with an error in the body
+GET {{host}}/api/errors/bad/ok-with-error
+
+### ✅ 404 ProblemDetails: type, title, status, detail, instance, traceId
+GET {{host}}/api/errors/good/tasks/99
+
+### ✅ 404 from NotFound(): ProblemDetails too, but no detail
+GET {{host}}/api/errors/good/plain-404
+
+### ✅ 422 business error with an extra "errorCode" field
+POST {{host}}/api/errors/good/tasks/7/close
+
+### ✅ 400 validation error: an "errors" dictionary. Only Title is listed: the DueDate rule runs after the attributes pass
+POST {{host}}/api/errors/tasks
+Content-Type: application/json
+
+{ "dueDate": "2020-01-01" }
+
+### ✅ 400: Title is fine, only DueDate is wrong (the IValidatableObject rule)
+POST {{host}}/api/errors/tasks
+Content-Type: application/json
+
+{ "title": "Write the notes", "dueDate": "2020-01-01" }
+
+### ✅ 201: valid
+POST {{host}}/api/errors/tasks
+Content-Type: application/json
+
+{ "title": "Write the notes", "dueDate": "2099-01-01" }

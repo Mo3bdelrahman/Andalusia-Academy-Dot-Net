@@ -1,0 +1,42 @@
+# Session 10 · Global exception middleware + domain exceptions (notes §5, §6)
+# Start the API first: dotnet run --project Session10.GlobalExceptionMiddleware
+# Send top to bottom. Restart the API to reset the data.
+# Every error has Content-Type: application/problem+json and a traceId.
+
+@host = http://localhost:5101
+
+### 200: task 2 exists
+GET {{host}}/api/tasks/2
+
+### 404: NotFoundException from TaskService.GetById
+GET {{host}}/api/tasks/999
+
+### 200: complete task 2
+POST {{host}}/api/tasks/2/complete
+
+### 422: ValidationException, task 2 is already completed
+POST {{host}}/api/tasks/2/complete
+
+### 409: ConflictException, task 1 already has this title
+PUT {{host}}/api/tasks/3/title
+Content-Type: application/json
+
+{ "title": "read the course rules" }
+
+### 200: a free title
+PUT {{host}}/api/tasks/3/title
+Content-Type: application/json
+
+{ "title": "Test every error in Postman" }
+
+### 403: ForbiddenException, task 1 is pinned
+DELETE {{host}}/api/tasks/1
+
+### 204: task 3 is deleted
+DELETE {{host}}/api/tasks/3
+
+### 404: deleting it again
+DELETE {{host}}/api/tasks/3
+
+### 500: an unexpected exception. Generic message only: the password stays in the server log
+GET {{host}}/api/tasks/crash

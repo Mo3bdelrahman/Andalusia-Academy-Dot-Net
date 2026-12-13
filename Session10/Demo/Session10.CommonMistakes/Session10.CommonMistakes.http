@@ -1,0 +1,35 @@
+# Session 10 · Common mistakes (notes §10)
+# Start the API first: dotnet run --project Session10.CommonMistakes
+# Each ❌ request has a ✅ twin right after it.
+
+@host = http://localhost:5104
+
+### ❌ 1+2: try/catch + plain Exception → "not found" comes back as 500 text
+GET {{host}}/api/wrong/tasks/99
+
+### ✅ 404 ProblemDetails
+GET {{host}}/api/right/tasks/99
+
+### ❌ 3: the exception message (with a password) is sent to the client
+GET {{host}}/api/wrong/tasks
+
+### ✅ generic 500 ProblemDetails; the details are in the server log only
+GET {{host}}/api/right/tasks
+
+### ❌ 4: exception swallowed → 200 with an empty list while the database is down
+GET {{host}}/api/wrong/tasks/swallowed
+
+### ❌ 5: status code picked by reading the message → 500 instead of 404
+GET {{host}}/api/wrong/tasks/by-message/99
+
+### ❌ 6: thrown by a middleware BEFORE the handler → escapes it (Development: a stack trace)
+GET {{host}}/api/wrong/late-handler
+
+### ✅ the same middleware AFTER the handler → clean 500 ProblemDetails
+GET {{host}}/api/right/late-handler
+
+### ❌ 7: Content-Type is application/json, not application/problem+json
+GET {{host}}/api/wrong/content-type
+
+### ✅ Content-Type: application/problem+json
+GET {{host}}/api/right/content-type

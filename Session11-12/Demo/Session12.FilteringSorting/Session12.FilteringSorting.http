@@ -1,0 +1,29 @@
+# Session 12 · Filtering & sorting (notes §11)
+# Start the API first: dotnet run --project Session12.FilteringSorting
+# 47 tasks. Look at "totalCount": it always counts ALL matches, not just this page.
+
+@host = http://localhost:5112
+
+### No parameters: sorted by createdAt ascending, page 1 of 20
+GET {{host}}/api/tasks
+
+### Filter: completed tasks only (every 3rd task → 15)
+GET {{host}}/api/tasks?isCompleted=true
+
+### Filter: search in the title, case doesn't matter (18 tasks contain "meeting")
+GET {{host}}/api/tasks?search=MEETING
+
+### The deck's combined example: search + filter + page + sort
+GET {{host}}/api/tasks?search=meeting&isCompleted=false&page=1&pageSize=5&sortBy=title
+
+### Sort newest first
+GET {{host}}/api/tasks?sortBy=createdAt&order=desc&pageSize=5
+
+### sortBy and order are not case-sensitive
+GET {{host}}/api/tasks?sortBy=Title&order=DESC&pageSize=5
+
+### Unknown sortBy → falls back to createdAt, no crash
+GET {{host}}/api/tasks?sortBy=password&pageSize=5
+
+### isCompleted=yes isn't a bool → 400 ValidationProblemDetails
+GET {{host}}/api/tasks?isCompleted=yes

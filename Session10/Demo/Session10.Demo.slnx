@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Session10.CommonMistakes/Session10.CommonMistakes.csproj" />
+  <Project Path="Session10.ErrorResponses/Session10.ErrorResponses.csproj" />
+  <Project Path="Session10.ExceptionHandler/Session10.ExceptionHandler.csproj" />
+  <Project Path="Session10.GlobalExceptionMiddleware/Session10.GlobalExceptionMiddleware.csproj" />
+  <Project Path="Session10.ValidationErrors/Session10.ValidationErrors.csproj" />
+</Solution>

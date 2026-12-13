@@ -1,0 +1,43 @@
+# Session 11 · API versioning (notes §3–§6)
+# Start the API first: dotnet run --project Session11.Versioning
+# Look at the RESPONSE HEADERS too: api-supported-versions, api-deprecated-versions, Deprecation, Sunset, Link.
+
+@host = http://localhost:5110
+
+### v1: the old shape { id, name } + deprecation headers
+GET {{host}}/api/v1/users/1
+
+### v2: the new shape { id, firstName, lastName, createdAt }
+GET {{host}}/api/v2/users/1
+
+### v1.0 works too: "1" and "1.0" are the same version
+GET {{host}}/api/v1.0/users/1
+
+### v3 doesn't exist → 404 (no route matches)
+GET {{host}}/api/v3/users/1
+
+### "abc" isn't a version → 400 InvalidApiVersion
+GET {{host}}/api/vabc/users/1
+
+### No version in the URL → 404: the URL strategy needs the segment
+GET {{host}}/api/users/1
+
+### Query string strategy: v1
+GET {{host}}/api/products/7?api-version=1.0
+
+### Query string strategy: v2
+GET {{host}}/api/products/7?api-version=2.0
+
+### Header strategy: v2
+GET {{host}}/api/products/7
+Api-Version: 2.0
+
+### No version at all → 400 ApiVersionUnspecified
+GET {{host}}/api/products/7
+
+### Unknown version → 400 UnsupportedApiVersion
+GET {{host}}/api/products/7?api-version=3.0
+
+### Two different versions in one request → 400 AmbiguousApiVersion
+GET {{host}}/api/products/7?api-version=1.0
+Api-Version: 2.0

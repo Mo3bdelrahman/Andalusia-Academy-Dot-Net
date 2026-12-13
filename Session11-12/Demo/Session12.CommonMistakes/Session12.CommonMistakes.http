@@ -1,0 +1,44 @@
+# Session 12 · Common mistakes (notes §13)
+# Start the API first: dotnet run --project Session12.CommonMistakes
+# 47 tasks. Each ❌ request has a ✅ twin right after it.
+
+@host = http://localhost:5113
+
+### ❌ 1: all 47 tasks in one response (imagine 1,000,000)
+GET {{host}}/api/wrong/tasks
+
+### ✅ page 1, 20 items, with metadata
+GET {{host}}/api/right/tasks
+
+### ❌ 2: pageSize=1000000 is accepted
+GET {{host}}/api/wrong/tasks/no-cap?pageSize=1000000
+
+### ✅ capped at 100 ("pageSize": 100 in the response)
+GET {{host}}/api/right/tasks?pageSize=1000000
+
+### ❌ 3: totalCount 5, totalPages 1, hasNextPage false — but there are 47 tasks
+GET {{host}}/api/wrong/tasks/count-after-page?page=1&pageSize=5
+
+### ✅ totalCount 47, totalPages 10, hasNextPage true
+GET {{host}}/api/right/tasks?page=1&pageSize=5
+
+### ❌ 4: "newest first" returns ids 5,4,3,2,1 — only page 1 was sorted
+GET {{host}}/api/wrong/tasks/sort-after-page?page=1&pageSize=5
+
+### ✅ newest first: ids 47,46,45,44,43
+GET {{host}}/api/right/tasks?page=1&pageSize=5&sortBy=createdAt&order=desc
+
+### ❌ 5a: an unknown property name → 500
+GET {{host}}/api/wrong/tasks/any-sort?sortBy=Priority
+
+### ❌ 5b: sorting by a HIDDEN property works: task 13 jumps to the top, so its note isn't empty
+GET {{host}}/api/wrong/tasks/any-sort?sortBy=InternalNote
+
+### ✅ unknown or hidden names fall back to createdAt
+GET {{host}}/api/right/tasks?sortBy=InternalNote&pageSize=3
+
+### ❌ 6: no filter sent, but only 32 of 47 tasks are counted (completed ones hidden)
+GET {{host}}/api/wrong/tasks/bool-filter
+
+### ✅ no filter sent → all 47
+GET {{host}}/api/right/tasks/bool-filter

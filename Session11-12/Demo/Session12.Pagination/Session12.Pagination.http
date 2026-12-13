@@ -1,0 +1,58 @@
+# Session 12 · Offset and cursor pagination (notes §8–§10)
+# Start the API first: dotnet run --project Session12.Pagination
+# Send top to bottom. Restart the API to reset the data (47 tasks, newest first).
+
+@host = http://localhost:5111
+
+### Page 1 with the defaults: 20 items, totalCount 47, totalPages 3
+GET {{host}}/api/tasks
+
+### The deck's example: page 2 of 5 → ids 42..38, totalPages 10
+GET {{host}}/api/tasks?page=2&pageSize=5
+
+### The last page: 2 items, hasNextPage false
+GET {{host}}/api/tasks?page=10&pageSize=5
+
+### Past the end: empty data, but the metadata still makes sense
+GET {{host}}/api/tasks?page=99&pageSize=5
+
+### pageSize=1000000 → capped at 100
+GET {{host}}/api/tasks?pageSize=1000000
+
+### pageSize=0 / page=0 → clamped to 1 (our PaginationParams)
+GET {{host}}/api/tasks?page=0&pageSize=0
+
+### ❌ The deck's PaginationParams with pageSize=0: totalPages 2147483647, hasNextPage true
+GET {{host}}/api/tasks/deck?pageSize=0
+
+### ❌ The deck's PaginationParams with page=0: page 1's data, labelled page 0
+GET {{host}}/api/tasks/deck?page=0&pageSize=5
+
+### ===== The offset instability problem (notes §8.3): run these 3 in order =====
+### 1) Page 1 (ids 47..43)
+GET {{host}}/api/tasks?page=1&pageSize=5
+
+### 2) Someone adds a new task (id 48, the newest)
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "A brand new task" }
+
+### 3) Page 2: starts with id 43 AGAIN, a duplicate (and nobody gets an error)
+GET {{host}}/api/tasks?page=2&pageSize=5
+
+### ===== Cursor pagination (notes §10.3): RESTART THE API first, then run these 4 in order =====
+### 1) First page: no cursor → ids 47..43 and "nextCursor": "eyJpZCI6NDN9" (base64 of {"id":43})
+GET {{host}}/api/tasks/cursor?pageSize=5
+
+### 2) Someone adds a new task (id 48)
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Another brand new task" }
+
+### 3) Next page with the cursor → ids 42..38: no duplicate, the new task doesn't shift anything
+GET {{host}}/api/tasks/cursor?cursor=eyJpZCI6NDN9&pageSize=5
+
+### 4) A broken cursor → 400 ProblemDetails
+GET {{host}}/api/tasks/cursor?cursor=not-a-cursor

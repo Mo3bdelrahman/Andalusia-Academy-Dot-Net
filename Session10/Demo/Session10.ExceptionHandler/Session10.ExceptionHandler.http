@@ -1,0 +1,29 @@
+# Session 10 · 🆕 AddProblemDetails + IExceptionHandler (notes §7)
+# Start the API first: dotnet run --project Session10.ExceptionHandler
+# Same answers as Session10.GlobalExceptionMiddleware, but no middleware class written by hand.
+
+@host = http://localhost:5102
+
+### 404: NotFoundException → DomainExceptionHandler
+GET {{host}}/api/tasks/999
+
+### 422: BusinessRuleException, task 1 is already completed
+POST {{host}}/api/tasks/1/complete
+
+### 409: ConflictException, the title already exists (case doesn't matter)
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "read the course rules" }
+
+### 201: a new task
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Compare both demos" }
+
+### 500: not a DomainException → generic message, full details in the server log
+GET {{host}}/api/tasks/crash
+
+### 404 for a URL with no endpoint: UseStatusCodePages gives it a ProblemDetails body too
+GET {{host}}/api/nothing-here

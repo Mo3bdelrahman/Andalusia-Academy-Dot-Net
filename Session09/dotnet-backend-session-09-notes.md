@@ -831,7 +831,7 @@ flowchart TD
 
 ## 13. Before Next Session
 
-**Next: Session 10, Error Handling & Clean Error Responses**
+**Next: [Session 10, Error Handling & Clean Error Responses](../Session10/dotnet-backend-session-10-notes.md)**
 
 - You know **which status code** to return; Session 10 covers **what the error body should look like**, consistently.
 - A **global exception handler** built with ASP.NET Core middleware ([Session 08 §4](../Session08/dotnet-backend-session-08-notes.md#4-the-middleware-pipeline)), so your controllers never need a `try`/`catch`.

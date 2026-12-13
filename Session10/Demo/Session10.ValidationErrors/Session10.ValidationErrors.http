@@ -1,0 +1,39 @@
+# Session 10 · Validation errors (notes §8)
+# Start the API first: dotnet run --project Session10.ValidationErrors
+
+@host = http://localhost:5103
+
+### 400: two fields break their rules → two entries in "errors" (+ type, traceId, instance, errorCode)
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Go", "priority": 9 }
+
+### 400: the deck's factory: no "type", no "traceId"
+POST {{host}}/api/deck-style/tasks
+Content-Type: application/json
+
+{ "title": "Go", "priority": 9 }
+
+### 400: a rule checked in code → ValidationProblem(ModelState) → the same shape as the automatic 400
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Write the notes", "dueDate": "2020-01-01" }
+
+### 400: JSON that can't be read: the key is a JSON path ("$.priority") and the whole body ("request") is missing
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Write the notes", "priority": "high" }
+
+### 415: no Content-Type header → not a validation error at all
+POST {{host}}/api/tasks
+
+{ "title": "Write the notes" }
+
+### 201: valid
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{ "title": "Write the notes", "priority": 2, "dueDate": "2099-01-01" }

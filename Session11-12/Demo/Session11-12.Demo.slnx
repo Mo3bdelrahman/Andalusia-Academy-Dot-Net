@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Session11.Versioning/Session11.Versioning.csproj" />
+  <Project Path="Session12.CommonMistakes/Session12.CommonMistakes.csproj" />
+  <Project Path="Session12.FilteringSorting/Session12.FilteringSorting.csproj" />
+  <Project Path="Session12.Pagination/Session12.Pagination.csproj" />
+</Solution>
