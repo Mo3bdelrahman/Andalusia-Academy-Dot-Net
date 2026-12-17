@@ -616,72 +616,7 @@ flowchart LR
 }
 ```
 
-(`instance` and `errorCode` are added in [§8.3](#83--add-fields-to-every-problemdetails-customizeproblemdetails); the rest is the default.) Broken JSON such as `"priority":"high"` is reported the same way, under the key `$.priority`.
-
-### 8.2 The deck's custom response factory
-
-The deck replaces the response with `InvalidModelStateResponseFactory`:
-
-```csharp
-builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options =>
-    {
-        options.InvalidModelStateResponseFactory = context =>
-        {
-            var errors = context.ModelState
-                .Where(e => e.Value?.Errors.Count > 0)
-                .ToDictionary(
-                    k => k.Key,
-                    v => v.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
-            var problem = new ValidationProblemDetails(errors)
-            {
-                Status = 400,
-                Title = "One or more validation errors occurred."
-            };
-            return new BadRequestObjectResult(problem);
-        };
-    });
-```
-
-> ⚠️ **Correction:** this makes the response **worse**: built by hand, it **loses `type` and `traceId`** (try `/api/deck-style/tasks` in the demo). The **default, with no factory**, already gives the deck's shape plus those fields. **Keep the default**; to add fields, use §8.3.
-
-### 8.3 🆕 Add fields to every ProblemDetails: `CustomizeProblemDetails`
-
-To add **one more field** to **every** error, do it once:
-
-```csharp
-builder.Services.AddProblemDetails(options =>
-{
-    options.CustomizeProblemDetails = ctx =>
-    {
-        ctx.ProblemDetails.Instance ??= ctx.HttpContext.Request.Path;
-        if (ctx.ProblemDetails is HttpValidationProblemDetails)
-        {
-            ctx.ProblemDetails.Extensions["errorCode"] = "VALIDATION_FAILED";
-        }
-    };
-});
-```
-
-It runs for the automatic 400, `ValidationProblem()`, `Problem()`, `NotFound()` and the §7 handler.
-
-### 8.4 A rule only code can check
-
-"The due date must be in the future" depends on **today**, so it needs code. Add the error to `ModelState` and return `ValidationProblem`; the client gets the same 400 shape:
-
-```csharp
-if (request.DueDate is not null && request.DueDate.Value.Date <= DateTime.UtcNow.Date)
-{
-    ModelState.AddModelError(nameof(request.DueDate), "DueDate must be in the future.");
-    return ValidationProblem(ModelState);
-}
-```
-
-| Where the rule lives | Runs when | Response |
-|---|---|---|
-| Attribute (`[Required]`, `[Range]`) | Before the action | Automatic 400 |
-| Code in the action + `ValidationProblem(ModelState)` | Inside the action | 400, same shape |
-| Business rule in the service → `throw` | Inside the service | 422 via the exception handler |
+(The demo adds two extra fields, `instance` and `errorCode`; the rest is the default.) Broken JSON such as `"priority":"high"` is reported the same way, under the key `$.priority`.
 
 ---
 
@@ -713,7 +648,7 @@ if (request.DueDate is not null && request.DueDate.Value.Date <= DateTime.UtcNow
 | 5 | `ex.Message.Contains("not found")` | Message says "does not exist" → **500** | Match on the exception **type** |
 | 6 | Handler registered after other middleware | Their exceptions escape: **500 + stack trace** | Register the handler **first** |
 | 7 | `ContentType = …` then `WriteAsJsonAsync(problem)` | Header becomes `application/json` | Pass `"application/problem+json"` to `WriteAsJsonAsync` |
-| 8 | `new ProblemDetails { … }` / a hand-built validation factory | No `type`, no `traceId` | `Problem(...)`, `ProblemDetailsFactory`, or the default |
+| 8 | `new ProblemDetails { … }` | No `type`, no `traceId` | `Problem(...)` or `ProblemDetailsFactory` |
 
 ```mermaid
 flowchart TD

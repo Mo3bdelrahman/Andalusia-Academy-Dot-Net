@@ -5,13 +5,13 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ===== 8.2 A custom InvalidModelStateResponseFactory (notes §8.2) =====
+// ===== A custom InvalidModelStateResponseFactory =====
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            // The deck's version, kept so you can compare: only for /api/deck-style/… (notes §8.2).
+            // The deck's version, kept so you can compare: only for /api/deck-style/….
             if (context.HttpContext.Request.Path.StartsWithSegments("/api/deck-style"))
             {
                 var errors = context.ModelState
@@ -34,7 +34,7 @@ builder.Services.AddControllers()
             return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
         };
     });
-// ===== 8.3 🆕 Add fields to EVERY ProblemDetails in one place (notes §8.3) =====
+// ===== 🆕 Add fields to EVERY ProblemDetails in one place =====
 // Runs for the automatic 400, ValidationProblem(), Problem(), NotFound()…
 builder.Services.AddProblemDetails(options =>
 {

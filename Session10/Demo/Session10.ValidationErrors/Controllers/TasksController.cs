@@ -11,7 +11,7 @@ public class TasksController : ControllerBase
     [HttpPost]
     public IActionResult Create(CreateTaskRequest request)
     {
-        // ===== 8.4 A rule only code can check (notes §8.4) =====
+        // ===== A rule only code can check =====
         if (request.DueDate is not null && request.DueDate.Value.Date <= DateTime.UtcNow.Date)
         {
             ModelState.AddModelError(nameof(request.DueDate), "DueDate must be in the future.");
