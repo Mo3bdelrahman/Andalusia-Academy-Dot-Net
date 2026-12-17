@@ -4,7 +4,7 @@ using Session10.ExceptionHandler.Exceptions;
 
 namespace Session10.ExceptionHandler.Handlers;
 
-// ===== 7.2 IExceptionHandler (notes §7.2) =====
+// ===== One IExceptionHandler (notes §7) =====
 // Return true = "I handled it". Return false = "not mine": the next handler (or the default 500) runs.
 public class DomainExceptionHandler : IExceptionHandler
 {
@@ -17,37 +17,22 @@ public class DomainExceptionHandler : IExceptionHandler
         _logger = logger;
     }
 
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken ct)
     {
-        if (exception is not DomainException domain)
-        {
-            // ⚠️ .NET 10: once a handler returns true the framework stops logging it, so log 500s yourself.
-            _logger.LogError(exception, "Unhandled exception");
-            httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            return await _problemDetails.TryWriteAsync(new ProblemDetailsContext
-            {
-                HttpContext = httpContext,
-                Exception = exception,
-                ProblemDetails = new ProblemDetails
-                {
-                    Title = "An unexpected error occurred.",
-                    Detail = "Please contact support with your traceId.",
-                },
-            });
-        }
+        int status = exception is DomainException d ? d.StatusCode : StatusCodes.Status500InternalServerError;
+        if (status == 500)
+            _logger.LogError(exception, "Unhandled exception");     // .NET 10 won't log it for you
 
-        httpContext.Response.StatusCode = domain.StatusCode;
+        httpContext.Response.StatusCode = status;
         // IProblemDetailsService adds type, traceId and our CustomizeProblemDetails (instance).
         return await _problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = domain.StatusCode,
-                Title = domain.Title,
-                Detail = domain.Message,
-            },
+            ProblemDetails = exception is DomainException domain
+                ? new ProblemDetails { Status = status, Title = domain.Title, Detail = domain.Message }
+                : new ProblemDetails { Title = "An unexpected error occurred.",
+                                       Detail = "Please contact support with your traceId." },
         });
     }
 }

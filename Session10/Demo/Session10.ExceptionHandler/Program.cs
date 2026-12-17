@@ -9,7 +9,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<ITaskService, TaskService>();
 
-// ===== 7.1 Register the services (notes §7.1) =====
+// ===== Register the services (notes §7) =====
 builder.Services.AddProblemDetails(options =>
 {
     // Runs for EVERY ProblemDetails the app writes: add "instance" everywhere.
@@ -20,7 +20,7 @@ builder.Services.AddExceptionHandler<DomainExceptionHandler>();   // our handler
 
 var app = builder.Build();
 
-// ===== 7.3 The pipeline (notes §7.3) =====
+// ===== The pipeline (notes §7) =====
 app.UseExceptionHandler();       // FIRST: catches exceptions, asks the IExceptionHandlers, else a generic 500
 app.UseStatusCodePages();        // empty 4xx/5xx responses (e.g. an unknown URL) get a ProblemDetails body too
 

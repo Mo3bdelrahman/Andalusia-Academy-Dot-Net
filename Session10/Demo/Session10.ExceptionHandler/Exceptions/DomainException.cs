@@ -1,17 +1,11 @@
 namespace Session10.ExceptionHandler.Exceptions;
 
-// ===== 7.2 One base class that knows its own status code (notes §7.2) =====
+// ===== One base class that knows its own status code (notes §7) =====
 // Add a new error = add a new class. The handler never changes.
-public abstract class DomainException : Exception
+public abstract class DomainException(string message, int statusCode, string title) : Exception(message)
 {
-    protected DomainException(string message, int statusCode, string title) : base(message)
-    {
-        StatusCode = statusCode;
-        Title = title;
-    }
-
-    public int StatusCode { get; }
-    public string Title { get; }
+    public int StatusCode { get; } = statusCode;
+    public string Title { get; } = title;
 }
 
 public class NotFoundException(string message)
